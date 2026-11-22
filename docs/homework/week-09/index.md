@@ -33,13 +33,13 @@ bash scripts/auth-test.sh
 
 ## 截图索引
 
-- `01-gateway-code.png`：三条路由和鉴权关键代码（真实源码节选）。
-- `02-auth-code.png`：密码哈希、登录及 JWT 签发（真实源码节选）。
+- `01-gateway-code.png`：网关配置原始截图：三条服务名路由、8080 端口和健康检查配置。
+- `02-auth-code.png`：编辑器原始截图：密码哈希校验、登录及 JWT 签发。
 - `03-auth-results.png`：真实运行日志中的 401、200、403、201。
 - `04-ownership-results.png`：内部接口、伪造身份、订单归属和正常流程。
-- `05-tests-ports.png`：测试汇总与端口隔离。
+- `05-tests-ports.png`：Docker Compose 终端原始截图：运行状态与端口隔离；测试数量另见 test-output.txt。
 
-截图为原文件/日志节选展示，标注来源，不包含真实密码或完整 Token。
+截图为用户在 VS Code 和终端中直接截取的实际代码、运行输出，不包含真实密码或完整 Token。
 
 ## 最终复核结果
 
@@ -50,6 +50,6 @@ bash scripts/auth-test.sh
 - 拒绝写入后无新增订单，商品仍为 AVAILABLE；正常下单返回 201，订单 PENDING_PAYMENT，商品 RESERVED。
 - 核对 Maven Surefire XML：user-service 7、product-service 5、order-service 15，共 27 项，失败及错误均为 0。网关通过真实 HTTP 脚本验证，不将其计作单元测试数量。
 - 本次 `docker compose ps` 确认 9 个容器运行，下游无宿主机映射。
-- 五张证据图已逐张检查，按真实源码和本次日志节选生成；修正旧图中 seats/USER 的表述和中文字体显示。
+- 2026-11-22 已逐张检查并替换为用户直接截取的五张原始截图；03、04 展示本次认证脚本 PASS ALL，05 展示九个容器及端口隔离。此前保存的文本日志与本轮截图属于不同运行轮次，业务 ID 可不同。
 
 尚未实现的生产级功能及信任边界见 `docs/security.md`，不把课堂演示认证声称为完整生产安全系统。
