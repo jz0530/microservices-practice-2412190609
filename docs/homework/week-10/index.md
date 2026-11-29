@@ -25,15 +25,15 @@ dev/test 使用独立 Data ID、Group，测试部署另用 Compose 项目、网�
 Nacos 仅管理非敏感参数；只读配置接口要求 ADMIN，响应采用字段白名单。
 命令：`git ls-files .env` 应无输出，`git check-ignore .env` 应显示 `.env`。
 
-## 截图计划
+## 截图索引
 
-使用真实 VS Code、Nacos 控制台和终端截图，不生成仿真界面。
-1. `01-config-code.png`：用户/订单服务配置导入、Data ID/Group 和刷新代码。
-2. `02-nacos-config.png`：Nacos 配置列表中的 dev/test Data ID 和 Group。
-3. `03-config-refresh.png`：配置刷新前后值、JWT 有效期和进程启动时间。
-4. `04-config-business.png`：禁止下单 503、订单未新增、恢复 201、配置恢复和 PASS ALL。
-实际截图尚待完成，当前不能视作截图已提交。
+以下三张为实际 VS Code、Nacos 控制台和终端截图，已保存并检查。
 
+1. [配置导入与刷新代码](screenshots/01-config-code.png)：订单服务配置导入、环境选择及 OrderSettings 刷新代码。
+2. [多环境配置列表](screenshots/02-nacos-config.png)：两个服务的 dev/test Data ID 和 Group。
+3. [动态刷新与业务验证](screenshots/03-config-refresh.png)：两用户实例 JWT 有效期 3600 → 900、环境隔离、启动时间不变，以及关闭下单返回 503、订单数 101 → 101、商品 AVAILABLE、重新开启返回 201 和原配置恢复。
+
+终端截图与保存的文本日志来自不同轮次；每轮成功验证会新增一笔订单，因此初始订单总数可能不同。
 ## 实际验证结果（2026-11-29）
 
 - 用户服务 9 项、订单服务 16 项测试，共 25 项，Failures=0、Errors=0。见 `test-output.txt`，未把以前运行的其他服务测试计入本次数量。
@@ -45,6 +45,6 @@ Nacos 仅管理非敏感参数；只读配置接口要求 ADMIN，响应采用�
 - 刷新前后三个业务实例的 JVM 启动时间保持一致；原配置内容和实际服务值最终恢复。正常运行日志见 `config-dev-output.txt` 和 `config-test-output.txt`。
 - 测试项目使用独立的 Nacos/数据库数据卷和网络，验证后停止；开发环境恢复运行，供原始截图使用。
 
-截图仍需用户在实际 VS Code、Nacos 页面和终端截取并保存；没有用生成的图片替代运行证据。
+三张原始截图见上方索引，与本周配置及运行结果对应。
 
 - 原有认证回归脚本实际 PASS ALL，见 auth-regression.txt。将网关地址改为不可连接地址时，配置脚本退出码为 1，见 failure-exit.txt。
