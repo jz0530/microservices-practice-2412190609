@@ -1,0 +1,4 @@
+/cyy-trade-week07-user-mysql-1 cyy-trade-week07_user-data
+/cyy-trade-test-user-mysql-1 cyy-trade-test_user-data
+/cyy-trade-week07-nacos-1 cyy-trade-week07_nacos-data
+/cyy-trade-test-nacos-1 cyy-trade-test_nacos-data

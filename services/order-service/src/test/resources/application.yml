@@ -1,6 +1,10 @@
 spring:
   cloud:
     nacos:
+      config:
+        enabled: false
+        import-check:
+          enabled: false
       discovery:
         enabled: false
     service-registry:
@@ -21,3 +25,7 @@ spring:
     hibernate:
       ddl-auto: create-drop
     open-in-view: false
+
+trade:
+  orders:
+    enabled: true

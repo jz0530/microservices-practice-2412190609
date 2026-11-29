@@ -1,10 +1,19 @@
 server:
   port: ${SERVER_PORT:8103}
 spring:
+  profiles:
+    active: ${APP_ENV:dev}
+  config:
+    import:
+      - nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=PERSONAL_CONFIG_${spring.profiles.active}&refreshEnabled=true
   application:
     name: order-service
   cloud:
     nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
         username: ${NACOS_USERNAME:nacos}

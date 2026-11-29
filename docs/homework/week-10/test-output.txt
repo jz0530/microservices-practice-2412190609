@@ -1,0 +1,6 @@
+user-service com.zjgsu.cyy.AuthTests: Tests=5, Failures=0, Errors=0
+user-service com.zjgsu.cyy.UserApiTests: Tests=4, Failures=0, Errors=0
+order-service com.zjgsu.cyy.FeignClientTests: Tests=6, Failures=0, Errors=0
+order-service com.zjgsu.cyy.OrderAuthorizationTests: Tests=3, Failures=0, Errors=0
+order-service com.zjgsu.cyy.OrderServiceTests: Tests=7, Failures=0, Errors=0
+TOTAL changed services: 25 tests, 0 failures, 0 errors

@@ -1,0 +1,3 @@
+trade:
+  orders:
+    enabled: true

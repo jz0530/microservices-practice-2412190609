@@ -1,0 +1,24 @@
+# Use with: docker compose -p cyy-trade-test -f compose.yaml -f compose.test.yaml ...
+# Project-scoped networks and volumes isolate this stack from dev.
+services:
+  gateway-service:
+    ports: !override ["127.0.0.1:8088:8080"]
+    environment:
+      APP_ENV: test
+  nacos:
+    ports: !override
+      - "127.0.0.1:18090:8080"
+      - "127.0.0.1:8858:8848"
+      - "127.0.0.1:9858:9848"
+  user-service:
+    environment:
+      APP_ENV: test
+  user-service-2:
+    environment:
+      APP_ENV: test
+  product-service:
+    environment:
+      APP_ENV: test
+  order-service:
+    environment:
+      APP_ENV: test

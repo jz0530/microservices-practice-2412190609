@@ -1,0 +1,2 @@
+FAIL RuntimeError: POST /api/auth/login: transport failed; write outcome may be unknown, not retried
+Expected nonzero exit: 1

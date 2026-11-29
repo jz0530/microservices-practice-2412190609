@@ -1,4 +1,16 @@
-# 当前版本：第九周 API 网关与 JWT
+# 当前版本：第十周 Nacos Config 与多环境
+
+用户和订单服务接入 Nacos Config，集中管理 JWT 有效期与下单开关。
+开发环境：`bash scripts/start-week10.sh dev`；验证：`bash scripts/config-test.sh`。
+测试环境：`bash scripts/start-week10.sh test`，端口及验证变量见 [配置说明](docs/configuration.md)。
+完整 Data ID/Group 表、prod 模板边界、动态刷新行为见该文档；本周记录见 [week-10](docs/homework/week-10/index.md)。
+
+本地变量：先 `cp .env.example .env`，在编辑器填写自己的数据库、Nacos 凭据，再运行
+`python scripts/init-week09-env.py` 生成缺失的 JWT 密钥及演示账号密码。保留 `.env` 在本机，禁止提交或截图泄露。
+启动脚本/Compose 读取 `.env`；验证脚本也支持进程环境变量覆盖。配置中心仅保存非敏感值。
+首次启动前须先发布配置（已由 start-week10.sh 完成）；旧的 start-week09.sh 不包含此初始化步骤。
+
+# 第九周认证能力（继续保留）
 
 统一业务入口：`http://localhost:8080`；健康：`/actuator/health`。
 
@@ -24,7 +36,7 @@
 
 本项目面向校内学生，提供闲置商品发布、下单、校内面交和模拟担保结算功能，帮助买卖双方记录交易过程，并通过明确的订单状态和简单纠纷处理协调交付与结算。本学期持续使用本仓库，先实现模块化单体，再按课程要求逐步增加认证、消息、服务拆分、监控和部署能力。
 
-**当前阶段：第八周服务通信与负载均衡。order-service 使用 OpenFeign 按服务名调用用户和商品服务，user-service 运行两个实例并通过 Spring Cloud LoadBalancer 分发；单体版本保留在 monolith。支付、登录、面交和纠纷仍为后续设计目标。**
+**当前阶段：第十周配置中心。已实现 OpenFeign 服务通信、双用户实例、网关与 JWT、Nacos Config；支付、面交和纠纷仍为后续设计目标。单体版本保留在 monolith。**
 ## 业务背景与目标用户
 
 学生在毕业、搬宿舍或更换学习用品时，经常需要转让教材、数码配件及生活用品。通过群聊交流时，商品是否已经售出、双方是否约定交付、交易是否结束等信息容易分散，出现争议时也缺少统一记录。本项目以单一校园内的二手交易为场景，用商品状态、订单记录和模拟担保结算串联交易，探索如何让交易过程可查询、可追踪、可恢复。

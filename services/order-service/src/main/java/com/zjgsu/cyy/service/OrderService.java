@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService {
+    private final com.zjgsu.cyy.config.OrderSettings settings;
     private final TradeClient client;
     private final OrderRepository orders;
 
@@ -16,7 +17,8 @@ public class OrderService {
      * client：负责通过 HTTP 调用用户服务、商品服务。
      * orders：负责读写自己的订单数据库。
      */
-    public OrderService(TradeClient client, OrderRepository orders) {
+    public OrderService(TradeClient client, OrderRepository orders, com.zjgsu.cyy.config.OrderSettings settings) {
+        this.settings = settings;
         this.client = client;
         this.orders = orders;
     }
@@ -24,6 +26,11 @@ public class OrderService {
     public TradeOrder create(String buyerId, String productId) {
         validateId(buyerId);
         validateId(productId);
+        if (!settings.enabled()) {
+            throw new com.zjgsu.cyy.exception.ApiFailure(
+                    org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "Ordering temporarily disabled by configuration");
+        }
         client.requireUser(buyerId);
         var product = client.reserve(productId);
         // 调用商品服务占用商品，拿回商品信息

@@ -1,10 +1,19 @@
 server:
   port: ${SERVER_PORT:8101}
 spring:
+  profiles:
+    active: ${APP_ENV:dev}
+  config:
+    import:
+      - nacos:${spring.application.name}-${spring.profiles.active}.yaml?group=PERSONAL_CONFIG_${spring.profiles.active}&refreshEnabled=true
   application:
     name: user-service
   cloud:
     nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
         username: ${NACOS_USERNAME:nacos}
@@ -26,7 +35,6 @@ management:
 
 jwt:
   secret: ${JWT_SECRET}
-  expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
 demo:
   seed:
     enabled: ${DEMO_SEED_ENABLED:false}

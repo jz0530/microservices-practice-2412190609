@@ -28,7 +28,7 @@ class OrderServiceTests {
     void setUp() {
         client = mock(TradeClient.class);
         orders = mock(OrderRepository.class);
-        service = new OrderService(client, orders);
+        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(true));
     }
 
     @Test
@@ -97,6 +97,13 @@ class OrderServiceTests {
     @Test
     void invalidUuidDoesNotCallDependencies() {
         assertThrows(IllegalArgumentException.class, () -> service.create("not-a-uuid", PRODUCT));
+        verifyNoInteractions(client, orders);
+    }
+    @Test
+    void disabledOrderingDoesNotCallRemoteServicesOrSave() {
+        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(false));
+        ApiFailure error = assertThrows(ApiFailure.class, () -> service.create(USER, PRODUCT));
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
         verifyNoInteractions(client, orders);
     }
 }

@@ -1,0 +1,10 @@
+SERVICE           STATUS                   PORTS
+gateway-service   Up About a minute        127.0.0.1:8080->8080/tcp
+nacos             Up 2 minutes (healthy)   127.0.0.1:8848->8848/tcp, 127.0.0.1:9848->9848/tcp, 127.0.0.1:18080->8080/tcp
+order-mysql       Up 2 minutes (healthy)   3306/tcp, 33060/tcp
+order-service     Up About a minute        8080/tcp
+product-mysql     Up 2 minutes (healthy)   3306/tcp, 33060/tcp
+product-service   Up About a minute        8080/tcp
+user-mysql        Up 2 minutes (healthy)   3306/tcp, 33060/tcp
+user-service      Up About a minute        8080/tcp
+user-service-2    Up About a minute        8080/tcp

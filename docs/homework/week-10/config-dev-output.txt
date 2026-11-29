@@ -1,0 +1,23 @@
+BEFORE: effective configuration read from services
+{"instanceId": "user-service-1", "dataId": "user-service-dev.yaml", "jwtExpirationSeconds": 3600, "group": "PERSONAL_CONFIG_dev", "processStartedAt": 1795929806305, "environment": "dev"}
+{"instanceId": "user-service-2", "dataId": "user-service-dev.yaml", "jwtExpirationSeconds": 3600, "group": "PERSONAL_CONFIG_dev", "processStartedAt": 1795929821853, "environment": "dev"}
+{"instanceId": "order-service-1", "environment": "dev", "processStartedAt": 1795929806061, "group": "PERSONAL_CONFIG_dev", "ordersEnabled": true, "dataId": "order-service-dev.yaml"}
+PUBLISH user-service-test.yaml | PERSONAL_CONFIG_test
+PUBLISH order-service-test.yaml | PERSONAL_CONFIG_test
+PASS environment isolation: changing test does not alter running dev
+PUBLISH user-service-dev.yaml | PERSONAL_CONFIG_dev
+PUBLISH order-service-dev.yaml | PERSONAL_CONFIG_dev
+AFTER: refreshed values
+{"instanceId": "user-service-2", "dataId": "user-service-dev.yaml", "jwtExpirationSeconds": 900, "group": "PERSONAL_CONFIG_dev", "processStartedAt": 1795929821853, "environment": "dev"}
+{"instanceId": "user-service-1", "dataId": "user-service-dev.yaml", "jwtExpirationSeconds": 900, "group": "PERSONAL_CONFIG_dev", "processStartedAt": 1795929806305, "environment": "dev"}
+{"instanceId": "order-service-1", "environment": "dev", "processStartedAt": 1795929806061, "group": "PERSONAL_CONFIG_dev", "ordersEnabled": false, "dataId": "order-service-dev.yaml"}
+PASS new signed JWT lifetime: 3600 -> 900; accepted by gateway (Token not printed)
+PASS orders disabled -> HTTP 503; order count 100 -> 100; product AVAILABLE
+PUBLISH order-service-dev.yaml | PERSONAL_CONFIG_dev
+PASS orders re-enabled -> HTTP 201; product RESERVED; no restart/repackage
+PUBLISH order-service-dev.yaml | PERSONAL_CONFIG_dev
+PUBLISH user-service-dev.yaml | PERSONAL_CONFIG_dev
+PUBLISH order-service-test.yaml | PERSONAL_CONFIG_test
+PUBLISH user-service-test.yaml | PERSONAL_CONFIG_test
+PASS original Nacos documents and service values restored
+PASS ALL: multi-service config, environment isolation, dynamic business effect, no restart

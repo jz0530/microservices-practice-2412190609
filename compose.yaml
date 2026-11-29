@@ -1,10 +1,11 @@
 name: cyy-trade-week07
 services:
   gateway-service:
-    image: campus-trade-gateway:week09
+    image: campus-trade-gateway:week10
     build: ./services/gateway-service
-    ports: ["127.0.0.1:8080:8080"]
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: nacos
@@ -25,9 +26,9 @@ services:
       NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:?Set NACOS_AUTH_IDENTITY_KEY in .env}
       NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?Set NACOS_AUTH_IDENTITY_VALUE in .env}
     ports:
-      - "127.0.0.1:18080:8080"
-      - "127.0.0.1:8848:8848"
-      - "127.0.0.1:9848:9848"
+      - "127.0.0.1:${NACOS_CONSOLE_PORT:-18080}:8080"
+      - "127.0.0.1:${NACOS_HTTP_PORT:-8848}:8848"
+      - "127.0.0.1:${NACOS_GRPC_PORT:-9848}:9848"
     volumes:
       - nacos-data:/home/nacos/data
     networks: [service-network]
@@ -56,9 +57,10 @@ services:
       start_period: 30s
 
   user-service:
-    image: campus-trade-user:week09
+    image: campus-trade-user:week10
     build: ./services/user-service
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       DEMO_SEED_ENABLED: "true"
@@ -80,8 +82,9 @@ services:
     networks: [service-network]
 
   user-service-2:
-    image: campus-trade-user:week09
+    image: campus-trade-user:week10
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       DEMO_SEED_ENABLED: "false"
@@ -120,9 +123,10 @@ services:
       start_period: 30s
 
   product-service:
-    image: campus-trade-product:week09
+    image: campus-trade-product:week10
     build: ./services/product-service
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
       DB_URL: jdbc:mysql://product-mysql:3306/trade_product?connectionTimeZone=UTC
       DB_USER: trade_product
@@ -155,9 +159,10 @@ services:
       start_period: 30s
 
   order-service:
-    image: campus-trade-order:week09
+    image: campus-trade-order:week10
     build: ./services/order-service
     environment:
+      APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
       DB_URL: jdbc:mysql://order-mysql:3306/trade_order?connectionTimeZone=UTC
       DB_USER: trade_order

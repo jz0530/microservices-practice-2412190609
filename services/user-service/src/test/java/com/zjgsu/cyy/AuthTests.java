@@ -37,4 +37,15 @@ class AuthTests {
         when(accounts.findByUsername("absent")).thenReturn(Optional.empty());
         assertThrows(ApiFailure.class,()->auth.login("absent","wrong"));
     }
+    @Test void configuredLifetimeIsUsedInSignedToken() {
+        var configured = new JwtService(Base64.getEncoder().encodeToString(key), 900);
+        var issued = configured.issueWithLifetime(new Account("id","buyer","unused","BUYER","buyer-id"));
+        var claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(key)).build()
+                .parseSignedClaims(issued.token()).getPayload();
+        assertEquals(900, issued.expiresIn());
+        assertEquals(900000, claims.getExpiration().getTime() - claims.getIssuedAt().getTime());
+    }
+    @Test void invalidLifetimeRejected() {
+        assertThrows(IllegalArgumentException.class, () -> new JwtService(Base64.getEncoder().encodeToString(key), 0));
+    }
 }

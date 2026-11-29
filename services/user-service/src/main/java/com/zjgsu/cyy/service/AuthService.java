@@ -30,9 +30,10 @@ public class AuthService {
         if (!passwordEncoder.matches(password, account.getPasswordHash())) {
             throw new ApiFailure(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
+        var issued = jwtService.issueWithLifetime(account);
         return new LoginResult(
-                jwtService.issue(account),
-                jwtService.expirationSeconds(),
+                issued.token(),
+                issued.expiresIn(),
                 account.getUsername(),
                 account.getRole(),
                 account.getBuyerId()

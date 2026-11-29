@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
+@org.springframework.cloud.context.config.annotation.RefreshScope
 public class JwtService {
     private final SecretKey key;
     private final long expirationSeconds;
@@ -18,6 +19,8 @@ public class JwtService {
     public JwtService(@Value("${jwt.secret}") String secret,
                       @Value("${jwt.expiration-seconds:3600}") long expirationSeconds) {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        if (expirationSeconds < 60 || expirationSeconds > 86400)
+            throw new IllegalArgumentException("JWT lifetime must be 60..86400 seconds");
         this.expirationSeconds = expirationSeconds;
     }
 
@@ -33,6 +36,12 @@ public class JwtService {
             builder.claim("buyerId", account.getBuyerId());
         }
         return builder.signWith(key, Jwts.SIG.HS512).compact();
+    }
+
+    public record IssuedToken(String token, long expiresIn) {}
+
+    public IssuedToken issueWithLifetime(Account account) {
+        return new IssuedToken(issue(account), expirationSeconds);
     }
 
     public long expirationSeconds() {
