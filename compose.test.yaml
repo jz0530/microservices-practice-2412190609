@@ -1,6 +1,8 @@
 # Use with: docker compose -p cyy-trade-test -f compose.yaml -f compose.test.yaml ...
 # Project-scoped networks and volumes isolate this stack from dev.
 services:
+  rabbitmq:
+    ports: !override ["127.0.0.1:15682:15672"]
   gateway-service:
     ports: !override ["127.0.0.1:8088:8080"]
     environment:

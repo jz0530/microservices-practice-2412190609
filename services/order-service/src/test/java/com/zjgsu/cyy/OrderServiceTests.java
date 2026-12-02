@@ -23,12 +23,14 @@ class OrderServiceTests {
     private TradeClient client;
     private OrderRepository orders;
     private OrderService service;
+    private org.springframework.context.ApplicationEventPublisher events;
 
     @BeforeEach
     void setUp() {
+        events = mock(org.springframework.context.ApplicationEventPublisher.class);
         client = mock(TradeClient.class);
         orders = mock(OrderRepository.class);
-        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(true));
+        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(true), events);
     }
 
     @Test
@@ -46,6 +48,11 @@ class OrderServiceTests {
         verify(client).requireUser(USER);
         verify(client).reserve(PRODUCT);
         verify(orders).saveAndFlush(any());
+        var captured = org.mockito.ArgumentCaptor.forClass(com.zjgsu.cyy.messaging.OrderCreated.class);
+        verify(events).publishEvent(captured.capture());
+        assertEquals(order.getId(), captured.getValue().orderId());
+        assertEquals(USER, captured.getValue().buyerId());
+        assertEquals(PRODUCT, captured.getValue().productId());
     }
 
     @Test
@@ -57,7 +64,7 @@ class OrderServiceTests {
 
         assertEquals(HttpStatus.NOT_FOUND, error.status());
         verify(client, never()).reserve(any());
-        verifyNoInteractions(orders);
+        verifyNoInteractions(orders, events);
     }
 
     @Test
@@ -68,7 +75,7 @@ class OrderServiceTests {
         ApiFailure error = assertThrows(ApiFailure.class, () -> service.create(USER, PRODUCT));
 
         assertEquals(HttpStatus.CONFLICT, error.status());
-        verifyNoInteractions(orders);
+        verifyNoInteractions(orders, events);
     }
 
     @Test
@@ -80,7 +87,7 @@ class OrderServiceTests {
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
         verify(client, times(1)).reserve(PRODUCT);
-        verifyNoInteractions(orders);
+        verifyNoInteractions(orders, events);
     }
 
     @Test
@@ -91,19 +98,19 @@ class OrderServiceTests {
         ApiFailure error = assertThrows(ApiFailure.class, () -> service.create(USER, PRODUCT));
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
-        verifyNoInteractions(orders);
+        verifyNoInteractions(orders, events);
     }
 
     @Test
     void invalidUuidDoesNotCallDependencies() {
         assertThrows(IllegalArgumentException.class, () -> service.create("not-a-uuid", PRODUCT));
-        verifyNoInteractions(client, orders);
+        verifyNoInteractions(client, orders, events);
     }
     @Test
     void disabledOrderingDoesNotCallRemoteServicesOrSave() {
-        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(false));
+        service = new OrderService(client, orders, new com.zjgsu.cyy.config.OrderSettings(false), events);
         ApiFailure error = assertThrows(ApiFailure.class, () -> service.create(USER, PRODUCT));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
-        verifyNoInteractions(client, orders);
+        verifyNoInteractions(client, orders, events);
     }
 }

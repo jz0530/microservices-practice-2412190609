@@ -1,6 +1,11 @@
 server:
   port: ${SERVER_PORT:8103}
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:trade}
+    password: ${RABBITMQ_PASSWORD:}
+    connection-timeout: 3000ms
   profiles:
     active: ${APP_ENV:dev}
   config:

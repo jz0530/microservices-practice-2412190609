@@ -1,0 +1,4 @@
+Actual Maven Surefire XML summary (2026-12-01)
+order-service: Tests=18, Failures=0, Errors=0, Skipped=0
+notification-service: Tests=4, Failures=0, Errors=0, Skipped=0
+Total: 22 passed

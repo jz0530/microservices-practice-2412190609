@@ -1,0 +1,37 @@
+Week11 message-test | gateway=http://127.0.0.1:8080
+POST /api/auth/login -> HTTP 200
+PASS  buyer login (JWT redacted)
+POST /api/auth/login -> HTTP 200
+PASS  admin login (JWT redacted)
+POST /api/auth/login -> HTTP 200
+PASS  buyer2 login (JWT redacted)
+GET /api/notifications/mine -> HTTP 401
+PASS  notification requires login
+GET /api/notifications/mine -> HTTP 200
+PASS  read notifications BEFORE
+BEFORE saved notifications=1
+PASS consumer stopped: order creation must not depend on notification HTTP service
+POST /api/products -> HTTP 201
+PASS  create fresh product
+POST /api/orders -> HTTP 201
+PASS  order committed while consumer offline
+QUEUE trade.notification.order-created messages_ready=1
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 500
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 200
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 200
+AFTER saved notification: {"eventId": "20035409-417a-4cb5-ad02-7f2a26e5cc92", "orderId": "f96c7a29-d298-4bbb-8643-c188a058feba", "buyerId": "a1111111-1111-4111-8111-111111111111", "message": "Order created: Message-bba244b4; amount=25.50"}
+order-service-1         | 2026-12-01T12:17:24.608Z  INFO 1 --- [order-service] [nio-8080-exec-1] c.z.cyy.messaging.OrderEventPublisher    : SENT OrderCreated eventId=20035409-417a-4cb5-ad02-7f2a26e5cc92 orderId=f96c7a29-d298-4bbb-8643-c188a058feba buyerId=a1111111-1111-4111-8111-111111111111
+notification-service-1  | 2026-12-01T12:17:40.458Z  INFO 1 --- [notification-service] [ntContainer#0-1] c.z.notification.NotificationListener    : CONSUMED OrderCreated eventId=20035409-417a-4cb5-ad02-7f2a26e5cc92 orderId=f96c7a29-d298-4bbb-8643-c188a058feba buyerId=a1111111-1111-4111-8111-111111111111
+PASS same eventId and orderId: producer -> RabbitMQ -> consumer -> database
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 403
+PASS  other buyer cannot read notification with forged identity
+GET /api/notifications/orders/f96c7a29-d298-4bbb-8643-c188a058feba -> HTTP 200
+PASS duplicate event delivered again; saved notification count remains 1
+PASS invalid event rejected; dead-letter queue count increased
+PASS ALL: async order notification, correlated logs, ownership, duplicate suppression, dead-letter handling

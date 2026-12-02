@@ -3,3 +3,6 @@
 !.env.example
 **/target/
 *.log
+
+# Local assignment-system drafts are not repository deliverables
+/docs/homework/week-*/submission.md

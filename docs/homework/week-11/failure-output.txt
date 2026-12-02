@@ -1,0 +1,2 @@
+Week11 message-test | gateway=http://127.0.0.1:1
+FAIL POST /api/auth/login transport failure; write outcome may be unknown; NOT retried

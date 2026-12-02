@@ -1,3 +1,17 @@
+## 第十一周：订单异步通知
+
+订单创建成功后通过 RabbitMQ 发送领域事件，由独立通知服务保存站内通知。
+启动前在本地 `.env` 设置 `RABBITMQ_USER=trade` 和自己的 `RABBITMQ_PASSWORD`（不提交 Git）。
+其余环境变量设置和测试账号沿用下方说明。
+
+```bash
+bash scripts/start-week11.sh dev
+bash scripts/message-test.sh
+```
+
+管理界面 http://localhost:15672；消息 JSON 示例、队列、失败处理和复现步骤见
+[消息设计](docs/messaging.md)，本周证据见 [第十一周记录](docs/homework/week-11/index.md)。
+
 # 当前版本：第十周 Nacos Config 与多环境
 
 用户和订单服务接入 Nacos Config，集中管理 JWT 有效期与下单开关。
