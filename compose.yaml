@@ -159,6 +159,7 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-dev}
       SERVER_PORT: 8080
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET: DEBUG
       DB_URL: jdbc:mysql://product-mysql:3306/trade_product?connectionTimeZone=UTC
       DB_USER: trade_product
       DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?Set PRODUCT_DB_PASSWORD in .env}

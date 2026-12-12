@@ -1,0 +1,43 @@
+GATEWAY http://127.0.0.1:8080
+$ docker compose -f compose.yaml up -d --no-deps --no-build --scale product-service=1 product-service
+ORIGINAL CONTAINER b1bd0de4387938f5b0d9b156d9275e997dec9a110b97f6fbb453edd73b191a22
+READY original healthy registration; attempts=1
+READY gateway product route; attempts=1
+BASELINE {"id": "e438d276-80dc-4321-94e3-b44c148b71da", "title": "W12-034429f1-BASELINE", "description": "Scaling experiment 034429f1", "price": 25.5, "status": "AVAILABLE"}
+READY baseline read; attempts=1
+$ docker compose -f compose.yaml up -d --no-deps --no-build --scale product-service=2 product-service
+WAIT two healthy Nacos instances; attempt=1
+READY two healthy Nacos instances; attempts=5
+NAME                                 IMAGE                         COMMAND               SERVICE           CREATED          STATUS              PORTS
+cyy-trade-week07-product-service-1   campus-trade-product:week10   "java -jar app.jar"   product-service   9 minutes ago    Up About a minute   8080/tcp
+cyy-trade-week07-product-service-2   campus-trade-product:week10   "java -jar app.jar"   product-service   10 seconds ago   Up 9 seconds        8080/tcp
+NACOS product-service 172.27.0.8:8080 healthy=True enabled=True
+NACOS product-service 172.27.0.5:8080 healthy=True enabled=True
+WAIT gateway GET handled by both containers; attempt=1
+WAIT gateway GET handled by both containers; attempt=5
+WAIT gateway GET handled by both containers; attempt=10
+READY gateway GET handled by both containers; attempts=12
+INSTANCE b1bd0de43879 2026-12-12T11:51:32.096Z DEBUG 1 --- [product-service] [nio-8080-exec-4] o.s.web.servlet.DispatcherServlet        : GET "/api/products/e438d276-80dc-4321-94e3-b44c148b71da?scaleRun=034429f1", parameters={masked}
+INSTANCE 7567b496bb10 2026-12-12T11:51:34.397Z DEBUG 1 --- [product-service] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : GET "/api/products/e438d276-80dc-4321-94e3-b44c148b71da?scaleRun=034429f1", parameters={masked}
+$ docker stop b1bd0de4387938f5b0d9b156d9275e997dec9a110b97f6fbb453edd73b191a22
+READY only new instance registered; attempts=1
+ORIGINAL STOPPED; NEW RUNNING 7567b496bb1067bebb19804f02362a8d421f7c2f2876a396aff4da68c31f9d4d
+WAIT gateway refreshed (40s window, 3 consecutive successful reads); attempt=1
+WAIT gateway refreshed (40s window, 3 consecutive successful reads); attempt=5
+READY gateway refreshed (40s window, 3 consecutive successful reads); attempts=7
+FAILOVER READ {"id": "e438d276-80dc-4321-94e3-b44c148b71da", "title": "W12-034429f1-BASELINE", "description": "Scaling experiment 034429f1", "price": 25.5, "status": "AVAILABLE"}
+FAILOVER WRITE {"id": "9a4e4b4c-34d3-46f1-ad07-c231bf5a943d", "title": "W12-034429f1-FAILOVER WRITE", "description": "Scaling experiment 034429f1", "price": 25.5, "status": "AVAILABLE"}
+READY new instance reads its write; attempts=1
+$ docker start b1bd0de4387938f5b0d9b156d9275e997dec9a110b97f6fbb453edd73b191a22
+WAIT original restored and both healthy; attempt=1
+READY original restored and both healthy; attempts=5
+$ docker compose -f compose.yaml up -d --no-deps --no-build --scale product-service=1 product-service
+READY single healthy instance; attempts=1
+NAME                                 IMAGE                         COMMAND               SERVICE           CREATED          STATUS          PORTS
+cyy-trade-week07-product-service-1   campus-trade-product:week10   "java -jar app.jar"   product-service   10 minutes ago   Up 13 seconds   8080/tcp
+WAIT read after scale-in; attempt=1
+READY read after scale-in; attempts=2
+SCALE-IN READ {"id": "e438d276-80dc-4321-94e3-b44c148b71da", "title": "W12-034429f1-BASELINE", "description": "Scaling experiment 034429f1", "price": 25.5, "status": "AVAILABLE"}
+READY read after scale-in; attempts=1
+SCALE-IN READ {"id": "9a4e4b4c-34d3-46f1-ad07-c231bf5a943d", "title": "W12-034429f1-FAILOVER WRITE", "description": "Scaling experiment 034429f1", "price": 25.5, "status": "AVAILABLE"}
+PASS ALL: dual routing, shared data, remaining-instance read/write, both records after scale-in
