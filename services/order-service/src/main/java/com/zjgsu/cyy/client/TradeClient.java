@@ -37,9 +37,9 @@ public class TradeClient {
         }
     }
 
-    public ProductView reserve(String id) {
+    public ProductView reserve(String id, String reservationId) {
         try {
-            ProductView product = products.reserve(id);
+            ProductView product = products.reserve(id, reservationId);
             if (product == null || !id.equals(product.id()) || product.title() == null
                     || product.title().length() > 120 || product.price() == null
                     || product.price().signum() <= 0 || !"RESERVED".equals(product.status())) {
@@ -51,6 +51,10 @@ public class TradeClient {
         } catch (FeignException e) {
             throw translate(e, "Product");
         }
+    }
+
+    public void release(String id, String reservationId) {
+        products.release(id, reservationId);
     }
 
     private ApiFailure translate(FeignException error, String dependency) {

@@ -1,6 +1,53 @@
-## 第十一周：订单异步通知
+## 期末集成测试（Windows PowerShell）
 
-订单创建成功后通过 RabbitMQ 发送领域事件，由独立通知服务保存站内通知。
+完整部署包含五个业务服务和五个独立 MySQL 库。用户、商品、订单、通知、履约各有自己的账号和数据卷。网关为 `127.0.0.1:8088`，RabbitMQ 管理界面为 `127.0.0.1:15682`。期末隔离项目名为 `cyy-trade-handoff-check`。
+
+本地 `.env` 由 Compose 从仓库读取。在开始前按 `.env.example` 补齐变量，期末覆盖配置额外需要 `NOTIFICATION_DB_PASSWORD`、`NOTIFICATION_DB_ROOT_PASSWORD`、`FULFILLMENT_DB_PASSWORD`、`FULFILLMENT_DB_ROOT_PASSWORD`。已有数据卷应沿用原来的应用和 root 凭据。新设环境时可以在首次初始化新库前自行设置密码。本地 `.env` 保持 Git 忽略状态。
+
+在仓库根目录检查或恢复已创建的隔离项目。
+
+```powershell
+$files = @('-p','cyy-trade-handoff-check','-f','compose.yaml','-f','compose.test.yaml','-f','compose.notification-mysql.yaml','-f','compose.fulfillment.yaml')
+docker compose @files ps
+# 当已有隔离项目的容器处于停止状态时使用
+docker compose @files start
+```
+
+首次创建时，在上述 PowerShell 窗口先构建服务 JAR，再启动 Nacos 并发布 test 配置。最后启动集成项目的应用和依赖。
+
+```powershell
+$services = @('gateway-service','user-service','product-service','order-service','notification-service','fulfillment-service')
+foreach ($service in $services) {
+    mvn -f "services/$service/pom.xml" package
+    if ($LASTEXITCODE -ne 0) { throw "构建失败：$service" }
+}
+docker compose @files up -d --wait nacos
+$env:NACOS_CONSOLE_URL = 'http://127.0.0.1:18090'
+$env:NACOS_AUTH_URL = 'http://127.0.0.1:8858'
+python scripts/nacos_config.py --environment test --initialize
+if ($LASTEXITCODE -ne 0) { throw 'Nacos 初始化失败' }
+docker compose @files up -d --build @services
+```
+
+测试会为每轮创建新的业务记录。请依次执行，消息测试会短暂停止通知服务，retry 测试会短暂停止商品服务。两个脚本都会恢复自己暂停的服务。
+
+```powershell
+$env:GATEWAY_URL = 'http://127.0.0.1:8088'
+$env:MESSAGE_TEST_ENV = 'handoff'
+python scripts/compensation-test.py
+python scripts/handoff-test.py
+python scripts/message-test.py
+python scripts/acceptance-regression.py concurrency
+python scripts/acceptance-regression.py replay
+python scripts/acceptance-regression.py retry
+Invoke-WebRequest http://127.0.0.1:8088/actuator/health
+```
+
+[数据库边界](docs/final-database-boundaries.md) · [消息设计](docs/messaging.md) · [当面交付](docs/campus-handoff.md) · [下单失败补偿](docs/order-compensation.md)
+
+## 第十一周：订单异步通知（历史实验）
+
+订单创建成功后通过 RabbitMQ 发送领域事件，由独立通知服务保存站内通知。期末集成使用独立通知 MySQL。下方保留第十一周启动命令供历史复现。
 启动前在本地 `.env` 设置 `RABBITMQ_USER=trade` 和自己的 `RABBITMQ_PASSWORD`（不提交 Git）。
 其余环境变量设置和测试账号沿用下方说明。
 
@@ -12,7 +59,7 @@ bash scripts/message-test.sh
 管理界面 http://localhost:15672；消息 JSON 示例、队列、失败处理和复现步骤见
 [消息设计](docs/messaging.md)，本周证据见 [第十一周记录](docs/homework/week-11/index.md)。
 
-# 当前版本：第十周 Nacos Config 与多环境
+## 第十周：Nacos Config 与多环境（历史实验）
 
 用户和订单服务接入 Nacos Config，集中管理 JWT 有效期与下单开关。
 开发环境：`bash scripts/start-week10.sh dev`；验证：`bash scripts/config-test.sh`。
@@ -48,7 +95,7 @@ bash scripts/message-test.sh
 
 ## 项目简介
 
-本项目面向校内学生，提供闲置商品发布、下单、校内面交和模拟担保结算功能，帮助买卖双方记录交易过程，并通过明确的订单状态和简单纠纷处理协调交付与结算。本学期持续使用本仓库，先实现模块化单体，再按课程要求逐步增加认证、消息、服务拆分、监控和部署能力。
+本项目面向校内学生，当前提供闲置商品发布、下单、订单通知和校内面交，支持下单失败后的商品占用补偿。模拟担保结算和纠纷处理属于下方保留的选题规划。面交完成后，订单付款仍为待处理。
 
 **当前阶段：第十周配置中心。已实现 OpenFeign 服务通信、双用户实例、网关与 JWT、Nacos Config；支付、面交和纠纷仍为后续设计目标。单体版本保留在 monolith。**
 ## 业务背景与目标用户
@@ -531,4 +578,4 @@ bash scripts/e2e-test.sh
 
 实际结果：三个服务共 21 项测试通过（user 4、product 5、order 12，其中 FeignClientTests 6、OrderServiceTests 6）；`e2e-test.sh` 验证 6 笔新订单、两个 user-service 实例的 `USER_LOOKUP` 日志、两个实例停止后的 503、订单数不增加、商品仍 AVAILABLE，以及恢复后的 201。详细输出见 `docs/homework/week-08/`。
 
-商品占用是远程写操作；读取超时后远端可能已经完成占用，本地报错不能证明远端回滚。项目未实现分布式事务或自动补偿，不宣称跨服务写操作原子。
+第八周实验保留了远程写入的超时边界。读取超时后，远端可能已经完成占用。期末版本增加了按预留编号执行的[订单失败补偿](docs/order-compensation.md)，跨服务数据按最终一致性处理。

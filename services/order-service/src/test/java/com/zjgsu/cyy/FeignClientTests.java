@@ -134,7 +134,7 @@ class FeignClientTests {
     void feignCallsBothServicesAndReturnsRemotePrice() {
         TradeClient client = tradeClient(baseUrl());
         client.requireUser(USER);
-        var product = client.reserve(PRODUCT);
+        var product = client.reserve(PRODUCT, USER);
         assertEquals("RESERVED", product.status());
         assertEquals(0, product.price().compareTo(new java.math.BigDecimal("25.50")));
         assertEquals(1, productCalls.get());
@@ -153,7 +153,7 @@ class FeignClientTests {
     void occupiedProductMapsTo409() {
         productMode.set("conflict");
         ApiFailure error = assertThrows(ApiFailure.class,
-                () -> tradeClient(baseUrl()).reserve(PRODUCT));
+                () -> tradeClient(baseUrl()).reserve(PRODUCT, USER));
         assertEquals(HttpStatus.CONFLICT, error.status());
     }
 
@@ -161,7 +161,7 @@ class FeignClientTests {
     void invalidProductResponseMapsTo502() {
         productMode.set("invalid");
         ApiFailure error = assertThrows(ApiFailure.class,
-                () -> tradeClient(baseUrl()).reserve(PRODUCT));
+                () -> tradeClient(baseUrl()).reserve(PRODUCT, USER));
         assertEquals(HttpStatus.BAD_GATEWAY, error.status());
     }
 
@@ -176,7 +176,7 @@ class FeignClientTests {
     void readTimeoutMapsTo503AndReservationIsAttemptedOnlyOnce() {
         productMode.set("slow");
         TradeClient client = new TradeClient(userClient(baseUrl()), productClient(baseUrl(), 300));
-        ApiFailure error = assertThrows(ApiFailure.class, () -> client.reserve(PRODUCT));
+        ApiFailure error = assertThrows(ApiFailure.class, () -> client.reserve(PRODUCT, USER));
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.status());
         assertEquals(1, productCalls.get(), "写请求不应自动重试");
     }

@@ -50,5 +50,28 @@ class ProductApiTests {
         }
         assertEquals("RESERVED",service.find(id).status());
     }
+    @Test void releaseIsIdempotentAndCannotAffectAnotherReservation() {
+        String id = service.publish("Book", "", new BigDecimal("25.50")).id();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        service.reserve(id, first);
+        assertEquals("RESERVED", service.reserve(id, first).status());
+        service.release(id, first);
+        assertEquals("AVAILABLE", service.find(id).status());
+        assertThrows(com.zjgsu.cyy.exception.ApiFailure.class, () -> service.reserve(id, first));
+
+        service.reserve(id, second);
+        service.release(id, first);
+        assertTrue(service.find(id).reservedBy(second.toString()));
+    }
+
+    @Test void releaseBeforeDelayedReservePreventsTheLateWrite() {
+        String id = service.publish("Book", "", new BigDecimal("25.50")).id();
+        UUID attempt = UUID.randomUUID();
+        service.release(id, attempt);
+        assertThrows(com.zjgsu.cyy.exception.ApiFailure.class, () -> service.reserve(id, attempt));
+        assertEquals("AVAILABLE", service.find(id).status());
+    }
+
     @Test void healthIsUp(){assertEquals("UP",http.getForObject(url("/actuator/health"),Map.class).get("status"));}
 }

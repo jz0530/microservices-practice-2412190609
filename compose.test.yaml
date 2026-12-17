@@ -1,4 +1,5 @@
-# Use with: docker compose -p cyy-trade-test -f compose.yaml -f compose.test.yaml ...
+# Final integration: use -p cyy-trade-handoff-check and the notification/fulfillment overlays (see README).
+# The week-10/11 launchers still use cyy-trade-test with this port mapping.
 # Project-scoped networks and volumes isolate this stack from dev.
 services:
   rabbitmq:

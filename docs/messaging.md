@@ -4,7 +4,7 @@
 
 订单创建后生成站内通知。商品占用仍通过原有 OpenFeign 同步调用完成；通知不参与订单成功条件。
 生产者 `services/order-service` 在本地订单事务提交后发送 `OrderCreated`，消费者
-`services/notification-service` 独立接收并保存通知到自己的 H2 文件数据库，数据通过 Docker volume 持久化。
+`services/notification-service` 在期末隔离部署中把通知写入独立 MySQL `trade_notification`，数据通过独立命名卷持久化。该部署的五个业务服务分别使用各自的 MySQL，详见[数据库边界](final-database-boundaries.md)。
 本示例没有实际发送短信或邮件。
 
 ```mermaid
@@ -76,6 +76,15 @@ eventId 是通知去重主键；重复投递必须沿用原 eventId。时间为 
 
 ## 启动与验证
 
+期末使用 README 的五库 Compose 启动方式，项目名为 `cyy-trade-handoff-check`。在 Windows PowerShell 验证。
+
+```powershell
+$env:MESSAGE_TEST_ENV = 'handoff'
+python scripts/message-test.py
+```
+
+也可在不设置模式的情况下使用 `$env:COMPOSE_PROJECT = 'cyy-trade-handoff-check'`。脚本核对网关 8088、RabbitMQ 管理端口 15682 与目标容器的 Compose 项目标签，再暂停并恢复同一个通知容器。旧模式 `dev` 和 `test` 仍对应各自原有的部署，下面是历史启动方式。
+
 需要 Docker Compose、JDK 25、Maven、Python 3 和 Bash。全部命令从仓库根目录执行。
 按 README 复制 `.env.example` 到 `.env`，填写本地密码；`RABBITMQ_USER` 建议 trade，
 `RABBITMQ_PASSWORD` 自行设置。已有 RabbitMQ 数据卷的账号不会因环境变量修改而自动重置。
@@ -108,9 +117,9 @@ docker compose logs --no-color --since 10m order-service notification-service
 
 成功返回 0；断言、HTTP、Docker 或消息验证失败返回非零。每次使用新商品，可重复运行。
 每次成功会增加一笔订单、一条通知和一条死信示例，不清空原有业务数据。验证期间消费者会短暂暂停，
-不要用于生产环境。强制结束进程时可运行 `docker compose start notification-service` 恢复消费者。
+测试应在本地实验环境执行。若外部强制终止 Python 进程，以 README 中同一隔离项目的 Compose 参数执行 `docker compose @files start notification-service` 恢复消费者。
 
-test 环境沿用独立 Compose 项目与数据卷，RabbitMQ 管理端口为 15682：
+第十一周历史 test 模式使用 `cyy-trade-test`，RabbitMQ 管理端口同样为 15682。请在其独立环境执行以下命令。
 ```bash
 bash scripts/start-week11.sh test
 MESSAGE_TEST_ENV=test bash scripts/message-test.sh

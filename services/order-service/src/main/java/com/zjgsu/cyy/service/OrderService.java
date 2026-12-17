@@ -7,7 +7,6 @@ import com.zjgsu.cyy.repository.OrderRepository;
 import java.util.*;
 import com.zjgsu.cyy.messaging.OrderCreated;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,19 +15,20 @@ public class OrderService {
     private final ApplicationEventPublisher events;
     private final TradeClient client;
     private final OrderRepository orders;
+    private final OrderAttempts attempts;
 
     /*
      * client：负责通过 HTTP 调用用户服务、商品服务。
      * orders：负责读写自己的订单数据库。
      */
-    public OrderService(TradeClient client, OrderRepository orders, com.zjgsu.cyy.config.OrderSettings settings, ApplicationEventPublisher events) {
+    public OrderService(TradeClient client, OrderRepository orders, com.zjgsu.cyy.config.OrderSettings settings, ApplicationEventPublisher events, OrderAttempts attempts) {
+        this.attempts = attempts;
         this.events = events;
         this.settings = settings;
         this.client = client;
         this.orders = orders;
     }
 
-    @Transactional
     public TradeOrder create(String buyerId, String productId) {
         validateId(buyerId);
         validateId(productId);
@@ -38,11 +38,19 @@ public class OrderService {
                     "Ordering temporarily disabled by configuration");
         }
         client.requireUser(buyerId);
-        var product = client.reserve(productId);
-        // 调用商品服务占用商品，拿回商品信息
-        // 把保存后的订单返回给调用者.商品占用已经在远端完成，接下来的订单保存仍可能失败
+        String id = attempts.begin(productId);
+        try {
+            return attempts.complete(id, () -> writeOrder(id, buyerId, productId));
+        } catch (RuntimeException failure) {
+            attempts.compensate(id);
+            throw failure;
+        }
+    }
+
+    private TradeOrder writeOrder(String id, String buyerId, String productId) {
+        var product = client.reserve(productId, id);
         TradeOrder order = orders.saveAndFlush(
-                new TradeOrder(UUID.randomUUID().toString(), buyerId, productId, product.title(), product.price()));
+                new TradeOrder(id, buyerId, productId, product.title(), product.price()));
         events.publishEvent(new OrderCreated(UUID.randomUUID().toString(), "OrderCreated", 1,
                 order.getCreatedAt().toString(), order.getId(), buyerId, productId,
                 order.getProductTitle(), order.getAmount()));

@@ -1,0 +1,29 @@
+server:
+  port: ${SERVER_PORT:8085}
+spring:
+  application:
+    name: fulfillment-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        group: PERSONAL_GROUP
+    openfeign:
+      client:
+        config:
+          order-service:
+            connectTimeout: 2000
+            readTimeout: 3000
+    loadbalancer:
+      retry:
+        enabled: false
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update

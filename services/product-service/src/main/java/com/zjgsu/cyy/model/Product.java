@@ -10,6 +10,7 @@ public class Product {
     @Column(nullable=false, length=2000) private String description;
     @Column(nullable=false, precision=12, scale=2) private BigDecimal price;
     @Column(nullable=false, length=24) private String status;
+    @Column(length = 36) private String reservationId;
     protected Product() {}
     public Product(String id, String title, String description, BigDecimal price, String status) {
         this.id=id; this.title=title; this.description=description; this.price=price; this.status=status;
@@ -20,5 +21,17 @@ public class Product {
     public String description() { return description; }
     public BigDecimal price() { return price; }
     public String status() { return status; }
-    public void reserve() { status="RESERVED"; }
+    public boolean reservedBy(String reservationId) {
+        return "RESERVED".equals(status) && reservationId != null && reservationId.equals(this.reservationId);
+    }
+
+    public void reserve(String reservationId) {
+        status = "RESERVED";
+        this.reservationId = reservationId;
+    }
+
+    public void release() {
+        status = "AVAILABLE";
+        reservationId = null;
+    }
 }

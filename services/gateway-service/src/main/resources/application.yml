@@ -15,6 +15,10 @@ spring:
       server:
         webflux:
           routes:
+            - id: fulfillment-service-route
+              uri: lb://fulfillment-service
+              predicates:
+                - Path=/api/handoffs/**
             - id: notification-service-route
               uri: lb://notification-service
               predicates:
